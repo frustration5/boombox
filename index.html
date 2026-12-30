@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="xp">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boombox</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/skins.css">
+</head>
+<body>
+<header id="title">
+  <img id="logo" alt=""><b id="titletext">Boombox</b>
+  <button type="button" data-do="min" aria-label="Minimize"><svg viewBox="0 0 10 10"><path d="M1 7h6v2H1z"/></svg></button>
+  <button type="button" data-do="max" aria-label="Maximize"><svg viewBox="0 0 10 10"><path fill-rule="evenodd" d="M0 0h10v9H0zM1 2v6h8V2z"/></svg></button>
+  <button type="button" data-do="close" aria-label="Close"><svg viewBox="0 0 10 10"><path d="M0 1h2l3 3 3-3h2L6 5l4 4H8L5 6 2 9H0l4-4z"/></svg></button>
+</header>
+
+<div id="inside">
+  <nav id="menubar" role="menubar" aria-label="Menu"></nav>
+
+  <div id="body">
+    <div id="places" role="tablist" aria-label="Pages" aria-orientation="vertical">
+      <button type="button" role="tab" data-place="playing" data-page="songs"><img src="art/playing.svg" alt=""><span>Now Playing</span></button>
+      <button type="button" role="tab" data-place="library" data-page="songs"><img src="art/library.svg" alt=""><span>Media Library</span></button>
+      <button type="button" role="tab" data-place="spotify" data-page="spotify"><img src="art/spotify.svg" alt=""><span>Spotify</span></button>
+      <button type="button" role="tab" data-place="pictures" data-page="pictures"><img src="art/pictures.svg" alt=""><span>Visualizations</span></button>
+      <button type="button" role="tab" data-place="equalizer" data-page="equalizer"><img src="art/equalizer.svg" alt=""><span>Equalizer</span></button>
+      <button type="button" role="tab" data-place="skins" data-page="skins"><img src="art/skins.svg" alt=""><span>Skin Chooser</span></button>
+      <button type="button" role="tab" data-place="help" data-page="help"><img src="art/help.svg" alt=""><span>Help</span></button>
+    </div>
+
+    <main>
+      <section id="stage" aria-label="The show">
+        <div id="screen"></div>
+        <div id="marquee">
+          <span id="scene"></span>
+          <button id="sceneprev" type="button" title="Previous picture ([)" aria-label="Previous picture"><svg viewBox="0 0 16 16"><path d="M11 2v12L4 8z"/></svg></button>
+          <button id="scenenext" type="button" title="Next picture (])" aria-label="Next picture"><svg viewBox="0 0 16 16"><path d="M5 2v12l7-6z"/></svg></button>
+        </div>
+        <div id="credits" hidden>
+          <img id="cover" alt="">
+          <div><h2 id="songtitle"></h2><p id="songalbum"></p></div>
+          <span id="clock"></span>
+        </div>
+        <div id="empty" hidden>
+          <h1>Drop songs here</h1>
+          <p>The pictures move to whatever is playing.</p>
+          <p class="row"><button class="files" type="button">Open files…</button> <button class="folder" type="button">Add a folder…</button></p>
+        </div>
+      </section>
+
+      <div id="split" title="Drag to make the list wider or narrower"></div>
+
+      <aside id="side" aria-labelledby="sidetitle">
+        <h2 id="sidetitle"></h2>
+
+        <section id="songs" role="tabpanel" aria-label="Songs">
+          <div id="search">
+            <input id="find" type="search" aria-label="Search your songs"><svg viewBox="0 0 16 16"><path d="M10 1a5 5 0 1 1-3 9l-5 5-1.2-1.2 5-5A5 5 0 0 1 10 1zm0 1.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/></svg>
+          </div>
+          <div id="columns"><button type="button" data-sort="title">Title</button><button type="button" data-sort="artist">Artist</button><button type="button" data-sort="album">Album</button><button type="button" data-sort="seconds">Length</button></div>
+          <ol id="tracks" role="listbox" aria-label="Songs"></ol>
+          <footer><span id="total"></span><button id="add" type="button">Add…</button><button id="remove" type="button">Remove</button><button id="clear" type="button">Clear the list</button></footer>
+        </section>
+
+        <section id="spotify" role="tabpanel" aria-label="Spotify" hidden>
+          <p id="spotnote" role="status"></p>
+          <div id="spotsetup">
+            <p><b>Just the pictures?</b> Nothing to set up. Play Spotify in its own app or in your browser, and stop the song here. The pictures follow it.</p>
+            <p><b>The title, the cover and the buttons too?</b> That takes Soloist, Spotify's own player without a window. You need Spotify Premium, and a PC that lets you run it.</p>
+            <ol>
+              <li>Download the Windows version. Then right-click the zip file and choose Extract All.
+                <p class="row"><button id="spotdownload" type="button">Download page…</button></p></li>
+              <li><span id="spotfound"></span>
+                <p class="row"><button id="spotfind" type="button">Find soloist.exe…</button></p></li>
+              <li>Create a key on Spotify's site and copy it. Then paste it in the black window that opens here. Boombox never sees it.
+                <p class="row"><button id="spotmakekey" type="button">Create a key…</button><button id="spotkey" type="button">Enter the key…</button></p></li>
+              <li>In the Spotify app, on this PC or on a phone on the same Wi-Fi, play something and pick “Boombox” from the list of devices.
+                <p class="row"><button id="spotstart" type="button">Start</button></p></li>
+            </ol>
+          </div>
+          <div id="spoton">
+            <div id="spotplayer">
+              <div id="spotnow">
+                <h3 id="spotname"></h3><p id="spotartist"></p>
+                <p class="row"><button id="spotresume" type="button">Play</button><button id="spotshow" type="button">Open in Spotify</button></p>
+              </div>
+              <form id="spotlink" class="row"><input id="spoturl" type="search" placeholder="Paste a Spotify link" aria-label="Spotify link"><button type="submit">Play it</button></form>
+              <h3>Up next</h3>
+              <ol id="spotnext"></ol>
+            </div>
+            <p class="row"><button id="spotoff" type="button">Turn Spotify off</button></p>
+          </div>
+        </section>
+
+        <section id="equalizer" role="tabpanel" aria-label="Equalizer" hidden>
+          <div class="row">
+            <label><input id="eqon" type="checkbox"> On</label>
+            <label>Preset <select id="preset"></select></label>
+          </div>
+          <div id="sliders"></div>
+          <p>This changes your own songs. Spotify plays its sound itself, so it isn't affected.</p>
+        </section>
+
+        <section id="skins" role="tabpanel" aria-label="Skin Chooser" hidden></section>
+
+        <section id="pictures" role="tabpanel" aria-label="Visualizations" hidden>
+          <div class="row">
+            <label>Colours <select id="colours"></select></label>
+            <label title="With no song on, the pictures move to Spotify, a video, or anything else"><input id="outside" type="checkbox"> Follow what this PC plays</label>
+          </div>
+          <div id="gallery"></div>
+          <footer id="hint"></footer>
+        </section>
+
+        <section id="help" role="tabpanel" aria-label="Help" hidden>
+          <p>Drop songs or whole folders anywhere on this window. They stay where they are, and Boombox only remembers the way. It plays MP3, M4A, FLAC, OGG, Opus, WAV and WebM.</p>
+          <p>Right-click a song to move it or take it off the list. In the Media Library, click a heading to sort.</p>
+          <p>Swap the picture with the arrows above it, or pick one under Visualizations. Click it to poke it: every picture reacts differently.</p>
+          <p>With no song on, the pictures move to anything else this PC plays. You can switch that off under Visualizations. Nothing is recorded.</p>
+          <table id="keylist"></table>
+        </section>
+      </aside>
+
+      <div id="timeline">
+        <span id="gone">00:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position in the song"><span id="whole">00:00</span>
+      </div>
+    </main>
+  </div>
+
+  <div id="base">
+    <div id="deck">
+      <span class="group">
+        <button id="shuffle" type="button" title="Shuffle (S)" aria-label="Shuffle"><svg viewBox="0 0 16 16"><path class="line" d="M1 4h2c5 0 5 8 10 8M1 12h2c1.7 0 2.8-1 3.7-2.2M9.3 6.2C10.2 5 11.3 4 13 4"/><path d="M12 1l4 3-4 3zM12 9l4 3-4 3z"/></svg></button>
+        <button id="repeat" type="button" title="Repeat the list (R)" aria-label="Repeat the list"><svg viewBox="0 0 16 16"><path class="line" d="M2 8.5V7a3 3 0 0 1 3-3h7M14 7.5V9a3 3 0 0 1-3 3H4"/><path d="M11 1l4 3-4 3zM5 9l-4 3 4 3z"/></svg></button>
+      </span>
+      <span class="group">
+        <button id="mute" type="button" title="Mute (M)" aria-label="Mute"><svg viewBox="0 0 22 16"><path d="M1 5h4l5-4v14l-5-4H1z"/><path class="line waves" d="M13 5q2 3 0 6M16 3q3.5 5 0 10M19 1q5 7 0 14"/><path class="line cross" d="M13.5 5l6 6M19.5 5l-6 6"/></svg></button>
+        <input id="volume" type="range" min="0" max="100" aria-label="Volume">
+      </span>
+    </div>
+    <footer id="status">
+      <span id="state" role="status">Ready</span>
+      <button id="panel" type="button" title="Show or hide the side panel (P)" aria-label="Show or hide the side panel"><svg viewBox="0 0 16 16"><path fill-rule="evenodd" d="M0 2h16v12H0zM1.5 3.5v9h13v-9z"/><path d="M9.5 5H13v6H9.5zM3 8.5h5V11H3z"/></svg></button>
+    </footer>
+    <div id="pod">
+      <button id="stop" type="button" title="Stop (V)" aria-label="Stop"><svg viewBox="0 0 16 16"><path d="M2 2h12v12H2z"/></svg></button>
+      <button id="prev" type="button" title="Previous song (Z)" aria-label="Previous song"><svg viewBox="0 0 22 16"><path d="M0 1h2.5v14H0zM11.5 1v14L3 8zM21 1v14l-8.5-7z"/></svg></button>
+      <button id="play" type="button" title="Play or pause (Space)" aria-label="Play"><svg viewBox="0 0 16 16"><path class="is-play" d="M3.5 1l11 7-11 7z"/><path class="is-pause" d="M2 1h4v14H2zM10 1h4v14h-4z"/></svg></button>
+      <button id="next" type="button" title="Next song (B)" aria-label="Next song"><svg viewBox="0 0 22 16"><path d="M19.5 1H22v14h-2.5zM1 1l8.5 7L1 15zM10.5 1L19 8l-8.5 7z"/></svg></button>
+      <button id="full" type="button" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 16 16"><path d="M1 1h5L4.3 2.7 7 5.4 5.4 7 2.7 4.3 1 6zM15 1v5l-1.7-1.7L10.6 7 9 5.4l2.7-2.7L10 1zM1 15v-5l1.7 1.7L5.4 9 7 10.6l-2.7 2.7L6 15zM15 15h-5l1.7-1.7L9 10.6 10.6 9l2.7 2.7L15 10z"/></svg></button>
+    </div>
+  </div>
+</div>
+<div id="edge" data-edge="12"></div>
+<i id="grip" data-edge="17"></i>
+
+<dialog id="box" aria-labelledby="boxtitle">
+  <header><b id="boxtitle"></b></header>
+  <div id="boxbody"></div>
+  <p class="row"><button id="boxok" type="button">OK</button></p>
+</dialog>
+
+<script>
+  // A typo in one of the files below can stop everything, so say where it is rather than show an empty window.
+  function stuck(why) {
+    if (document.body.matches('.started, .stuck')) return;
+    document.body.classList.add('stuck');
+    document.getElementById('screen').innerHTML = '<p id="stuck"></p>';
+    document.getElementById('stuck').textContent = `Boombox didn't start. ${why} F5 tries again.`;
+  }
+  const place = (at, why) => stuck(`The trouble is in ${at.replace(/.*\//, '').replace(':', ', on line ')} or just above it: ${why.replace('Uncaught ', '')}.`);
+  addEventListener('error', e => { if (e.filename.endsWith('.js')) place(`${e.filename}:${e.lineno}`, e.message); });
+  addEventListener('unhandledrejection', ({ reason }) => place(/[^/]+\.js:\d+/.exec(reason.stack)?.[0] ?? 'main.js', `${reason}`));
+  setTimeout(() => stuck('It took too long.'), 10000);
+</script>
+<script src="js/core.js"></script>
+<script src="js/colours.js"></script>
+<script src="js/outside.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/gl.js"></script>
+<script src="js/viz-warp.js"></script>
+<script src="js/viz-software.js"></script>
+<script src="js/viz-2d.js"></script>
+<script src="js/viz-pipes.js"></script>
+<script src="js/viz-nostalgia.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/show.js"></script>
+<script src="js/player.js"></script>
+<script src="js/places.js"></script>
+<script src="js/spotify.js"></script>
+<script src="js/gallery.js"></script>
+<script src="js/window.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

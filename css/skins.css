@@ -1,0 +1,191 @@
+/* The skins. 95 and 98 share grey bevels: four one-pixel lines, light on the top left and
+   dark on the bottom right, are all it takes to fake depth. XP swaps them for gradients,
+   glass and swooping curves. The curves themselves are in the art folder. */
+:root { color-scheme: light; }
+input[type=range] { -webkit-appearance: none; appearance: none; height: 24px; background: none; }
+#seek { flex: 1; }
+button:focus-visible, input:focus-visible, select:focus-visible, li:focus-visible { outline: 1px dotted currentColor; outline-offset: -3px; }
+
+/* -------------------------------------------------------------- 95 and 98 -- */
+:is([data-skin="95"], [data-skin="98"]) {
+  --font: "Microsoft Sans Serif", "MS Sans Serif", Tahoma, Geneva, Arial, sans-serif;
+  --titlebar: 22px; --menubar: 24px; --ctl: 18px;
+  --face: #c0c0c0; --menu: #c0c0c0; --ink: #000; --soft: #808080; --sel: #000080; --bar1: #000080; --bar2: #000080;
+  --raise: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff;
+  --button: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+  --press: inset 1px 1px #0a0a0a, inset -1px -1px #fff, inset 2px 2px #808080, inset -2px -2px #dfdfdf;
+  --sunk: inset 1px 1px #808080, inset -1px -1px #fff, inset 2px 2px #0a0a0a, inset -2px -2px #dfdfdf;
+  --check: repeating-conic-gradient(#fff 0 25%, #c0c0c0 0 50%) 0 0 / 2px 2px;
+  --now: url(../art/speaker-black.svg);
+
+  body { font-size: 13px; }
+  .framed:not(.max) { padding: 3px; box-shadow: var(--raise); }
+  :is(#title, #box header, #sidetitle) { background: linear-gradient(90deg, var(--bar1), var(--bar2)); color: #fff; }
+  body:not(.active) #title { background: linear-gradient(90deg, #808080, var(--off, #808080)); color: #d4d4d4; }
+  :is(#title, .row, .group, #status, #pod, #songs footer, #columns) button { background: var(--face); color: #000; box-shadow: var(--button); }
+  :is(#title, .row, .group, #status, #pod, #songs footer) button:active, :is(.group, #status, #pod) button[aria-pressed=true] { box-shadow: var(--press); }
+  :is(.group, #status, #pod) button[aria-pressed=true] { background: var(--check); }
+
+  #body { gap: 6px; padding: 4px 6px 0; }
+  #places { --places: 150px; gap: 1px; padding: 4px; box-shadow: var(--sunk); background: #fff; }
+  #places button { flex-basis: 44px; padding: 0 4px; }
+  #places button[aria-selected=true] { background: var(--sel); color: #fff; }
+  #stage { box-shadow: 0 0 0 1px #0a0a0a, 1px 1px 0 1px #fff, -1px -1px 0 1px #808080; }
+  #stage:not(.cover, :fullscreen) { margin: 2px; }
+  #marquee, #credits { background: rgb(0 0 0 / .7); }
+  #side { box-shadow: var(--button); padding: 3px; }
+  #sidetitle { height: 22px; padding: 0 6px; font-size: inherit; }
+  select, #find, #spoturl { height: 24px; border: 0; border-radius: 0; background: #fff; box-shadow: var(--sunk); }
+  #tracks { margin: 0 7px; background: #fff; box-shadow: var(--sunk); }
+  #tracks li { height: 22px; contain-intrinsic-height: 22px; }
+  #tracks li.now { font-weight: 700; }
+  #tracks li[aria-selected=true] { background: var(--sel); color: #fff; }
+  #tracks li.now[aria-selected=true]::before { filter: invert(1); }
+  #columns { margin: 0 7px; }
+  .wide #columns button { padding: 3px 6px; margin-left: -6px; }
+  .wide #columns :last-child { margin-right: -6px; }
+  #skins button, #gallery button { border: 1px dotted #0000; }
+  :is(#skins, #gallery) button[aria-pressed=true] { background: var(--sel); color: #fff; }
+  #pictures footer { background: var(--face); box-shadow: inset 0 1px #808080, inset 0 2px #fff; }
+
+  #deck { height: 48px; padding: 0 8px; }
+  #status { height: 26px; margin-top: 4px; padding: 2px; gap: 2px; }
+  #state { align-self: stretch; max-width: none; flex: 1; margin: 0; padding: 2px 8px; box-shadow: inset 1px 1px #808080, inset -1px -1px #fff; }
+  #status button { width: 28px; height: 22px; }
+  #pod { top: 24px; gap: 2px; }
+  #pod button { width: 40px; height: 32px; }
+  #pod #play { width: 56px; height: 38px; }
+  .playing #play svg { color: color-mix(in srgb, #00c000 calc(var(--pulse) * 100%), #000); }
+  #pod svg { width: 14px; height: 14px; }
+  #pod :is(#prev, #next) svg { width: 18px; }
+
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; background: #000; box-shadow: 1px 1px 0 #fff, -1px -1px 0 #808080; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 20px; margin-top: -8px; background: #c0c0c0; box-shadow: var(--button); }
+  #sliders input::-webkit-slider-runnable-track { width: 4px; height: 100%; margin: auto; }
+  #sliders input::-webkit-slider-thumb { width: 20px; height: 12px; margin: 0 0 0 -8px; }
+  ::-webkit-scrollbar { width: 16px; background: var(--check); }
+  ::-webkit-scrollbar-thumb { background: #c0c0c0; box-shadow: var(--button); }
+}
+[data-skin="98"] { --bar2: #1084d0; --off: #b5b5b5; }
+
+/* --------------------------------------------------------------------- XP -- */
+[data-skin="xp"] {
+  --font: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  --titlebar: 36px; --menubar: 27px; --ctl: 26px;
+  --face: #e6eef6; --menu: #fff; --ink: #10161d; --soft: #9fb0c1; --sel: #3f7cc4;
+  --glass: linear-gradient(#f6fbfe, #e6eff7 45%, #cbd9e8 52%, #a9c0dc);
+  --lit: linear-gradient(#e2f6ff, #b4e0f7 45%, #7fc1ea 52%, #a5dcf8);
+  --now: url(../art/speaker.svg);
+
+  body { font-size: 14.5px; }
+  .framed:not(.max) { padding: 0 6px 6px; box-shadow: inset 0 0 0 1px #94c2ec, inset 0 0 0 5px #6595c4, inset 0 0 0 6px #336a91; }
+  .framed:not(.max) #title { margin: 0 -6px; }
+  :is(#title, #box header) { padding: 0 9px 0 11px; font-size: 15.5px; text-shadow: 0 1px 2px #1b3b6b;
+    background: linear-gradient(#8ab6e6, #7dabde 6%, #6596d1 30%, #5788c3 47%, #4674b2 52%, #5887c5 94%, #3e628e 97%); }
+  #title b, #boxtitle { font-weight: 500; }
+  #title button { border: 1px solid #a8ccf6; border-radius: 4px; background: linear-gradient(#8fb3e0, #6c97cf 48%, #5882b4 52%, #6088c0); }
+  #title button + button { margin-left: -2px; }
+  #title svg { width: 13px; height: 13px; }
+  #title button[data-do=close] { border-color: #f0c5c2; background: linear-gradient(#e5a29b, #dd796b 45%, #cb5f4f 52%, #cf6a55); }
+  #title button:hover { filter: brightness(1.12); }
+  #title button:active { filter: brightness(.9); }
+  body:not(.active) #title { filter: saturate(.5) brightness(1.12); }
+
+  #menubar { padding: 0 2px; background: linear-gradient(#fdfeff, #f0f3fd 15%, #e5ebf4 32%, #d5dcea 38%, #dbe4f1 90%, #c3d3de); box-shadow: inset 0 -1px #86a9b8; }
+  .menu { padding: 2px; border: 1px solid #7d95b0; box-shadow: 2px 3px 8px rgb(20 40 70 / .4); }
+  .menu hr { border-bottom: 0; border-color: #cbd6e2; }
+
+  /* Teal at the top, blue at the bottom. The sidebar is one light shape: a swooping top and
+     bottom of a fixed size, and a middle that stretches. */
+  #body { padding-top: 15px;
+    background: linear-gradient(#a1d4dc, #8bc9d4 6px, #66a9b4 9px, #5fa2ae 12px, #538594 14px, #5494a1 22px, #66a4b8 44px, #71b3c1 80px, #71b3c1 calc(100% - 60px), #6aabc2); }
+  #body::before { content: ""; position: absolute; left: 7px; top: 14px; bottom: -1px; width: 184px;
+    background: url(../art/shoulder.svg) top no-repeat, url(../art/hip.svg) bottom no-repeat,
+      linear-gradient(90deg, #0000 .4px, #417283 .4px 1.6px, #fff 1.6px 2.6px, #eef6fc 2.6px, #e1e9f2 45%, #c6d5e5 90%) 0 45px / 100% calc(100% - 116px) no-repeat; }
+  #places { margin-left: 8px; padding: 47px 0 60px 1px; font-size: 15px; font-weight: 600; }
+  #places button { overflow: visible; box-shadow: 0 1px #b3c0cc, 0 2px #f3f9fd; }
+  #places button:hover { background: linear-gradient(90deg, #ffffffb0, #fff0); }
+  #places button[aria-selected=true] { z-index: 1; margin-right: -9px; color: #fff; text-shadow: 0 1px 2px #14396c; background: none; box-shadow: none; filter: drop-shadow(0 1px #2c619b) drop-shadow(0 -1px #3b74ae); }
+  #places button[aria-selected=true]::before { content: ""; position: absolute; inset: 0; z-index: -1; clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%);
+    background: linear-gradient(#cee5fb 1px, #7cc0ec 2px, #67b0e9 25%, #5793d6 49%, #4078b7 51%, #5297d8 85%, #6fb2e8 97%, #d3ecff); }
+
+  main { padding: 12px 11px 0 13px; border-radius: 13px 0 14px 12px; background: linear-gradient(#edf5fb, #e6eef6 24px); box-shadow: 0 -1px #538594, -2px 1px 4px #6f87a188, inset 1px 1px #fbfeff; }
+  #stage { border-radius: 6px; box-shadow: 0 0 0 1px #1f3550, 0 0 0 2px #ffffffb0; }
+  #side { border: 1px solid #a3b2c0; border-radius: 8px; background: #ebf3f9; }
+  #sidetitle { background: #d4dfeb; box-shadow: inset 0 1px #f4f9fd, inset 0 -1px #b4c1ce; }
+  select, #find, #spoturl { height: 25px; border: 1px solid #a5afbb; border-radius: 4px; background: #fff; }
+  select { -webkit-appearance: none; appearance: none; padding: 0 24px 0 7px; background: url(../art/arrow.svg) right 8px center no-repeat #e0eaf2; }
+  #find + svg { color: #7f93a8; }
+  #search { box-shadow: 0 1px #c3ced9; }
+  #tracks li { border-radius: 4px; }
+  #tracks li[aria-selected=true] { background: #dcebf8; box-shadow: inset 0 0 0 1px #b4d2ec; }
+  #tracks li.now { background: #d0e4f4; }
+  #tracks li.now[aria-selected=true] { box-shadow: none; }
+  #columns { background: #dbe5ef; box-shadow: 0 1px #b4c1ce; }
+  #columns button { font-weight: 600; }
+  #columns button:hover { color: #2a64a8; }
+  :is(#songs, #pictures) footer { background: #d5e1ed; box-shadow: inset 0 1px #b4c1ce, inset 0 2px #f0f6fb; }
+  :is(.row, #songs footer) button { border: 1px solid #6f8fb2; border-radius: 5px; background: var(--glass); color: #16324f; }
+  :is(.row, #songs footer) button:hover { background: var(--lit); }
+  :is(.row, #songs footer) button:active { filter: brightness(.93); }
+  :is(#skins, #gallery) button { border-radius: 6px; }
+  :is(#skins, #gallery) button:hover { background: #dcebf8; }
+  :is(#skins, #gallery) button[aria-pressed=true] { background: #c8e0f4; box-shadow: inset 0 0 0 1px #7fb0dc; }
+  #gallery canvas { border-radius: 3px; }
+
+  /* The blue band and the status bar are stripes. The pod is a picture on top of them. */
+  #base { background: linear-gradient(#2f5a86 1px, #94c7df 1px 2.5px, #68a3c1 4px, #62a1c2 10px, #5d94bd 22px, #557cb1 39px, #4a70a8 51px, #34548c 52px 53px, #8fa5c4 53px, #aec1d6 58px, #bed2e2 63px, #d0ddeb 78px, #d3e2f1 82.5px, #f1f8ff 83px); }
+  #base::before { content: ""; position: absolute; left: calc(50% - 250px); top: -2px; width: 500px; height: 86px; background: url(../art/pod.svg); }
+  #deck { padding: 0 16px 0 calc(160px + 28px); }
+  .group button { position: relative; border: 1px solid #40699a; border-radius: 6px; background: var(--glass); color: #466a9b; box-shadow: inset 0 1px #fff, 0 1px #ffffff50; }
+  .group button svg { width: 18px; height: 18px; filter: drop-shadow(0 1px #fff); }
+  .group button:hover { filter: brightness(1.06); }
+  .group button:active { filter: brightness(.92); }
+  .group button[aria-pressed=true] { background: var(--lit); color: #17477f; }
+  .group #mute { border: 0; background: none; box-shadow: none; color: #f2f8fd; }
+  .group #mute svg { width: 23px; filter: drop-shadow(0 1px 1px #2b4f80); }
+  #status { position: relative; }
+  #status button { color: #47658f; }
+  #status svg { width: 17px; height: 17px; }
+  #status button:hover { color: #1f5fae; }
+
+  #pod { padding: 4px; border-radius: 28px; background: linear-gradient(#93a7c1, #9db4ce 25%, #a8c0d6); box-shadow: 0 0 0 1px #8199b8, 0 1px 1px 1.5px #c5dcf3a0; }
+  #pod button { width: 69px; height: 46px; color: #4c70a0; background: linear-gradient(#fff, #edf3f8 25%, #dfe8f1 48%, #bccbde 52%, #abbfd8 80%, #bdd3ea); box-shadow: inset 0 0 0 1px #71869f; }
+  #pod button:hover { color: #2166b8; }
+  #pod button:active { filter: brightness(.94); }
+  #pod svg { filter: drop-shadow(0 1px #fff); }
+  #pod #stop { width: 51px; padding-left: 5px; border-radius: 23px 0 0 23px; }
+  #pod #full { width: 51px; padding-right: 5px; border-radius: 0 23px 23px 0; }
+  #pod #prev { margin-left: -9px; border-radius: 9px 0 0 9px / 50% 0 0 50%; }          /* edges that bend around the play button */
+  #pod #next { margin-right: -9px; border-radius: 0 9px 9px 0 / 0 50% 50% 0; z-index: 1; }
+
+  /* The play button: brushed metal in a ring of light. The light follows the beat. */
+  #pod #play { z-index: 2; width: 78px; height: 78px; margin: -16px -9px; border-radius: 50%; color: #3f8ba3;
+    background: radial-gradient(circle, #1f8f9f 29.5px, #b9fbff 31px, #6fe3ee 32.5px, #3fa3b3 34px, #8cc6da 35px, #86b1cb 38px, #6d93b0 39px);
+    box-shadow: 0 0 calc(3px + 14px * var(--pulse, 0)) rgb(110 245 255 / calc(.35 + .65 * var(--pulse, 0))); }
+  #play::before { content: ""; position: absolute; inset: 9.5px; border-radius: 50%; box-shadow: inset 0 0 4px 1px #5fd5e2;
+    background: radial-gradient(circle at 50% 18%, #fff 0, #fff0 45%), conic-gradient(#fff, #e9eff3 35deg, #a3b2c0 90deg, #e3eaef 135deg, #fff 180deg, #e3eaef 225deg, #a3b2c0 270deg, #e9eff3 325deg, #fff); }
+  #pod #play svg { position: relative; width: 28px; height: 28px; stroke: #2c6176; stroke-width: .5; }
+
+  #seek::-webkit-slider-runnable-track { height: 9px; border: 1px solid #7f93a8; border-radius: 5px; box-shadow: 0 1px #fff;
+    background: linear-gradient(#a9cdf0, #7baee1 35%, #4f7eb9 52%, #5c86c2) 0 / calc((100% - 24px) * var(--at, 0) + 12px) 100% no-repeat, linear-gradient(#a7b5c4, #cddae6); }
+  #seek::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 16px; margin-top: -4.5px; border: 1px solid #738294; border-radius: 4px; box-shadow: 0 1px 1px #0003;
+    background: repeating-linear-gradient(90deg, #8ea0b2 0 1px, #0000 1px 3px) center / 10px 7px no-repeat, linear-gradient(#f9fdff, #d9e4ec 50%, #c3d0dc); }
+  :is(#volume, #sliders input)::-webkit-slider-runnable-track { height: 8px; border: 1px solid #3f6a95; border-radius: 4px; box-shadow: 0 1px #ffffff60;
+    background: linear-gradient(#b5e9fc, #6cb8da) 0 / calc((100% - 12px) * var(--at, 0) + 6px) 100% no-repeat, linear-gradient(#456b94, #6b8db6); }
+  :is(#volume, #sliders input)::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 23px; margin-top: -8.5px; border: 1px solid #7288a0; border-radius: 4px; box-shadow: 0 1px 2px #0005;
+    background: linear-gradient(90deg, #0000 3px, #b9c6d3 3px 4px, #0000 4px 6px, #b9c6d3 6px 7px, #0000 7px), linear-gradient(#fff, #e3ebf2); }
+  #sliders input::-webkit-slider-runnable-track { width: 8px; height: 100%; margin: auto; background: linear-gradient(90deg, #456b94, #6b8db6); }
+  #sliders input::-webkit-slider-thumb { width: 22px; height: 12px; margin: 0 0 0 -8px; background: linear-gradient(#0000 3px, #b9c6d3 3px 4px, #0000 4px 6px, #b9c6d3 6px 7px, #0000 7px), linear-gradient(90deg, #fff, #dbe5ee); }
+  ::-webkit-scrollbar { width: 13px; background: #dfe8f1; }
+  ::-webkit-scrollbar-thumb { border: 2px solid #dfe8f1; border-radius: 7px; background: linear-gradient(90deg, #b3c9e0, #8fadcd); }
+
+  #box { padding: 0; border: 1px solid #2b5878; border-radius: 9px; box-shadow: 2px 4px 16px rgb(10 30 60 / .5); overflow: hidden; }
+}
+@media (max-width: 900px) {
+  [data-skin="xp"] {
+    #body::before { width: 60px; background: linear-gradient(90deg, #eef6fc, #c6d5e5); border: 1px solid #417283; border-radius: 10px; top: 24px; bottom: 12px; }
+    #places { padding: 20px 0; }
+    #deck { padding: 0 12px; }
+  }
+}

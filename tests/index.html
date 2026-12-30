@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Does Boombox hear the beat?</title>
+<style>
+  :root { color-scheme: light; }
+  body { max-width: 640px; margin: 32px auto; padding: 0 16px; font: 15px/1.5 Tahoma, "Segoe UI", sans-serif; color: #191919; background: #f4f2e6; }
+  h1 { font-size: 24px; margin: 0; }
+  #score { font-weight: bold; min-height: 3em; }
+  table { width: 100%; border-collapse: collapse; background: #fff; }
+  th, td { padding: 5px 10px; border: 1px solid #c9c5b0; text-align: left; white-space: nowrap; }
+  th { background: #e6e2cf; font-weight: normal; }
+  small { color: #666; }
+  .good { background: #e3f4dc; }
+  .close { background: #fff3cc; }
+  .bad { background: #fbdcd6; }
+</style>
+<h1>Does Boombox hear the beat?</h1>
+<p>These test songs are worked out from sheet music, so we know when every drum hit lands. This page plays them through the real js/audio.js, only faster. Reload it after changing that file. A real recording is messier, so also try them <a href="?rough">through a bad tape recorder</a> (or <a href="?">clean</a> again).</p>
+<p id="score">Listening…</p>
+<table>
+  <thead><tr><th>Song<th>Beats seen<th>Flashes on a drum</tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<p><small>A beat counts as seen if Boombox flashes less than 0.1 s after the drum.</small></p>
+
+<script>window.BB = {};</script>
+<script src="songs.js"></script>
+<script src="answers.js"></script>
+<script>
+const FRAME = 1 / 60, rough = location.search === '?rough', results = [];
+const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
+let code;
+
+function perform(song) {                                     // ask a worker for the sound, and the right answers
+  return new Promise((done, fail) => {
+    const worker = new Worker('maker.js');
+    worker.onmessage = ({ data }) => { worker.terminate(); done(data); };
+    worker.onerror = e => { worker.terminate(); fail(new Error(e.message)); };
+    worker.postMessage({ song, rough });
+  });
+}
+
+/* Play a song through the real js/audio.js, with a pretend music player and no speakers.
+   Without speakers the browser needn't wait for the sound, so a minute takes a second. */
+async function hear({ left, right }, look) {
+  const line = new OfflineAudioContext(2, left.length, 44100), tape = line.createBuffer(2, left.length, 44100);
+  tape.copyToChannel(left, 0);
+  tape.copyToChannel(right, 1);
+  const source = new AudioBufferSourceNode(line, { buffer: tape }), player = Object.assign(new EventTarget(), { play() {} });
+  line.createMediaElementSource = () => source;
+  const box = { clamp, mix: (a, b, t) => a + (b - a) * t, settings: { volume: 0 } };
+  new Function('BB', 'Audio', 'AudioContext', code)(box, function () { return player; }, function () { return line; });
+  const end = left.length / 44100, resume = line.resume.bind(line);
+  line.resume = () => {};                                    // it isn't running yet
+  box.audio.play();
+  source.start();
+  for (let t = FRAME; t < end - .05; t += FRAME) line.suspend(t).then(() => { look(box.audio.measure(FRAME), line.currentTime); resume(); });
+  await line.startRendering();
+}
+
+const near = (list, t, before, after) => list.some(v => v - t > -before && v - t < after);
+const percent = share => `${Math.round(share * 100)}%`, average = list => list.reduce((a, b) => a + b, 0) / list.length;
+
+async function test(i, row) {
+  const sound = await perform(i), { beats = [], hits = [] } = sound.truth, seconds = sound.left.length / 44100;
+  const flashes = [];
+  await hear(sound, (frame, t) => { if (frame.beat) flashes.push(t); });
+  const drummed = beats.filter(t => near(hits, t, .03, .03)), during = flashes.filter(t => near(hits, t, 1.2, 1.2));        // not every beat has a drum on it, or every part has drums
+  const show = (n, text, verdict = '') => { row.cells[n].textContent = text; row.cells[n].className = verdict; };
+  if (hits.length) {
+    const seen = drummed.filter(t => near(flashes, t, .02, .1)).length / drummed.length, right = during.filter(t => near(hits, t, .1, .02)).length / during.length;
+    show(1, percent(seen), seen > .9 ? 'good' : seen > .7 ? 'close' : 'bad');
+    show(2, percent(right), right > .8 ? 'good' : right > .6 ? 'close' : 'bad');
+    results[i] = { seen, right };
+  } else {
+    const often = flashes.length / seconds * 60;
+    show(2, `No drums, ${Math.round(often)} a minute`, often < 20 ? 'good' : often < 60 ? 'close' : 'bad');
+    results[i] = { often };
+  }
+}
+
+(async () => {
+  code = await (await fetch('../js/audio.js')).text();
+  const rows = BB.answers.map(([title]) => {
+    const row = document.getElementById('rows').insertRow();
+    row.insertCell().textContent = title;
+    for (let i = 0; i < 2; i++) row.insertCell();
+    return row;
+  });
+  let next = 0;
+  await Promise.all(Array.from({ length: 4 }, async () => {  // four at a time
+    while (next < rows.length) { const i = next++; await test(i, rows[i]).catch(err => { rows[i].cells[1].textContent = err.message; rows[i].cells[1].className = 'bad'; }); }
+  }));
+  const drums = results.filter(r => 'seen' in r), none = results.filter(r => 'often' in r);
+  document.getElementById('score').textContent = `In the ${drums.length} songs with drums, Boombox sees ${percent(average(drums.map(r => r.seen)))} of the beats, and ${percent(average(drums.map(r => r.right)))} of its flashes are on a drum. `
+    + `Without drums, it flashes ${Math.round(average(none.map(r => r.often)))} times a minute.`;
+  window.done = true;
+})();
+</script>
+</html>
